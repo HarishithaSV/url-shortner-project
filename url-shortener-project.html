@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinkVault — URL Shortener Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --card: #111820;
+    --border: #1e2d3d;
+    --border2: #243040;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --muted2: #8899aa;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* === GRID NOISE BACKGROUND === */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(124,58,237,0.12); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(0,229,255,0.08); bottom: 100px; left: -100px; }
+  .orb3 { width: 300px; height: 300px; background: rgba(16,185,129,0.06); top: 50%; left: 40%; }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ===== NAV ===== */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo span { color: var(--muted); }
+  .nav-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.25);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .nav-pills { display: flex; gap: 6px; }
+  .nav-pill {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    background: transparent;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.06);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(16,185,129,0.07);
+  }
+  .hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  h1 {
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.1;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  h1 .accent { color: var(--accent); }
+  h1 .dim { color: var(--muted); }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted2);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+  .tech-chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    color: var(--muted2);
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+  }
+  .tech-chip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tech-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .tech-chip:hover::before { opacity: 1; }
+  .tech-chip.spring { border-color: rgba(16,185,129,0.3); color: #10b981; }
+  .tech-chip.jwt { border-color: rgba(245,158,11,0.3); color: #f59e0b; }
+  .tech-chip.pg { border-color: rgba(59,130,246,0.3); color: #60a5fa; }
+  .tech-chip.redis { border-color: rgba(239,68,68,0.3); color: #f87171; }
+  .tech-chip.kafka { border-color: rgba(124,58,237,0.3); color: #a78bfa; }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 60px;
+  }
+  .stat-cell {
+    background: var(--surface);
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-cell::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent));
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+  .stat-cell:hover::after { transform: scaleX(1); }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); }
+
+  /* ===== MAIN SECTIONS ===== */
+  .sections { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; }
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ===== ARCHITECTURE DIAGRAM ===== */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+  .arch-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .arch-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .arch-card .corner {
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: linear-gradient(225deg, rgba(0,229,255,0.08), transparent);
+    border-bottom-left-radius: 60px;
+  }
+  .arch-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .arch-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .arch-card-title {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .arch-card-sub { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted2);
+    line-height: 1.5;
+  }
+  .feature-list li::before {
+    content: '›';
+    color: var(--accent);
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ===== LIVE DEMO ===== */
+  .demo-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 60px;
+  }
+  .demo-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .demo-tab {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 12px 20px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+  }
+  .demo-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .demo-tab:hover { color: var(--muted2); }
+
+  .demo-body { padding: 28px; }
+  .demo-section { display: none; }
+  .demo-section.active { display: block; }
+
+  /* URL Shortener Form */
+  .url-form { display: flex; gap: 10px; margin-bottom: 20px; }
+  .url-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .url-input:focus { border-color: var(--accent); }
+  .url-input::placeholder { color: var(--muted); }
+  .btn-shorten {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-shorten:hover { background: #33ecff; transform: translateY(-1px); }
+  .btn-shorten:active { transform: translateY(0); }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .result-url { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); }
+  .result-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+  .copy-btn {
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: rgba(0,229,255,0.2); }
+
+  /* Links table */
+  .links-table { width: 100%; border-collapse: collapse; }
+  .links-table th {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+  .links-table td {
+    padding: 12px;
+    font-size: 0.8rem;
+    border-bottom: 1px solid rgba(30,45,61,0.5);
+    vertical-align: middle;
+  }
+  .links-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .links-table tr:last-child td { border-bottom: none; }
+  .short-link { color: var(--accent); font-family: var(--font-mono); font-size: 0.78rem; }
+  .full-link { color: var(--muted2); font-size: 0.75rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clicks-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent3);
+  }
+  .status-badge {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .status-active { background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.2); }
+  .status-expired { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+  /* Analytics chart */
+  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .chart-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    min-width: 0;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar-label { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* JWT Playground */
+  .jwt-playground { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .jwt-col { display: flex; flex-direction: column; gap: 12px; }
+  .jwt-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .jwt-token {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.6;
+    word-break: break-all;
+    color: var(--muted2);
+  }
+  .jwt-token .header-part { color: #f87171; }
+  .jwt-token .payload-part { color: #a78bfa; }
+  .jwt-token .sig-part { color: #34d399; }
+  .jwt-decoded {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.8;
+    color: var(--muted2);
+  }
+  .json-key { color: #60a5fa; }
+  .json-val { color: #86efac; }
+  .json-str { color: #fbbf24; }
+
+  /* ===== FLOW DIAGRAM ===== */
+  .flow { margin-bottom: 60px; }
+  .flow-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 20px 0;
+    scrollbar-width: none;
+  }
+  .flow-steps::-webkit-scrollbar { display: none; }
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 110px;
+  }
+  .flow-node {
+    width: 70px; height: 70px;
+    border-radius: 12px;
+    border: 1px solid var(--border2);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 1.4rem;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+  .flow-node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(0,229,255,0.1);
+    transform: scale(1.05);
+  }
+  .flow-node-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .flow-arrow {
+    width: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 1.2rem;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  /* ===== API ENDPOINTS ===== */
+  .endpoints { margin-bottom: 60px; }
+  .endpoint-list { display: flex; flex-direction: column; gap: 8px; }
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .endpoint:hover { border-color: var(--border2); transform: translateX(4px); }
+  .method {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 50px;
+    text-align: center;
+  }
+  .GET { background: rgba(16,185,129,0.12); color: #10b981; }
+  .POST { background: rgba(59,130,246,0.12); color: #60a5fa; }
+  .DELETE { background: rgba(239,68,68,0.1); color: #f87171; }
+  .PATCH { background: rgba(245,158,11,0.1); color: #fbbf24; }
+  .endpoint-path { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); }
+  .endpoint-desc { font-size: 0.75rem; color: var(--muted); margin-left: auto; }
+  .auth-icon { font-size: 0.75rem; color: var(--accent4); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .footer-left { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  .footer-left span { color: var(--accent); }
+  .github-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .github-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media(max-width: 768px) {
+    nav { padding: 0 20px; }
+    .hero { padding: 50px 20px 40px; }
+    .sections { padding: 0 20px 60px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .analytics-grid { grid-template-columns: 1fr; }
+    .jwt-playground { grid-template-columns: 1fr; }
+    .nav-pills { display: none; }
+    footer { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrapper">
+
+<!-- NAV -->
+<nav>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="nav-logo">⬡ LINK<span>VAULT</span></div>
+    <div class="nav-badge">v1.0 · MARCH 2026</div>
+  </div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="showTab(this,'overview')">OVERVIEW</button>
+    <button class="nav-pill" onclick="showTab(this,'endpoints')">API</button>
+    <button class="nav-pill" onclick="showTab(this,'arch')">ARCHITECTURE</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag"><span class="dot"></span>LIVE PROJECT · SPRING BOOT + JWT</div>
+  <h1>URL Shortener<br/><span class="accent">with Analytics</span><br/><span class="dim">& Auth Platform</span></h1>
+  <p class="hero-sub">A production-grade URL shortening service with JWT-secured user dashboards, expirable custom links, click analytics powered by Redis caching and Kafka event streaming, and comprehensive rate limiting.</p>
+  <div class="tech-stack">
+    <div class="tech-chip spring">⬡ SPRING BOOT 3.x</div>
+    <div class="tech-chip jwt">⬡ JWT AUTH</div>
+    <div class="tech-chip pg">⬡ POSTGRESQL</div>
+    <div class="tech-chip redis">⬡ REDIS</div>
+    <div class="tech-chip kafka">⬡ KAFKA</div>
+    <div class="tech-chip">⬡ GITHUB CI/CD</div>
+    <div class="tech-chip">⬡ ROLE-BASED ACCESS</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-cell" style="--accent-color:#00e5ff">
+      <div class="stat-label">API Endpoints</div>
+      <div class="stat-value">14</div>
+      <div class="stat-sub">REST-secured routes</div>
+    </div>
+    <div class="stat-cell" style="--accent-color:#10b981">
+      <div class="stat-label">Avg Redirect</div>
+      <div class="stat-value">~8ms</div>
+      <div class="stat-sub">Redis cache hit</div>
+    </div>
+    <div class="stat-cell" style="--accent-color:#a78bfa">
+      <div class="stat-label">Analytics Events</div>
+      <div class="stat-value">Kafka</div>
+      <div class="stat-sub">Async event bus</div>
+    </div>
+    <div class="stat-cell" style="--accent-color:#f59e0b">
+      <div class="stat-label">Rate Limit</div>
+      <div class="stat-value">100/hr</div>
+      <div class="stat-sub">Per user token</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN SECTIONS -->
+<div class="sections">
+
+  <!-- LIVE DEMO PANEL -->
+  <div class="section-title">INTERACTIVE DEMO</div>
+  <div class="demo-panel">
+    <div class="demo-tabs">
+      <div class="demo-tab active" onclick="switchTab(this,'shorten')">SHORTEN URL</div>
+      <div class="demo-tab" onclick="switchTab(this,'links')">MY LINKS</div>
+      <div class="demo-tab" onclick="switchTab(this,'analytics')">ANALYTICS</div>
+      <div class="demo-tab" onclick="switchTab(this,'jwt')">JWT INSPECTOR</div>
+    </div>
+
+    <div class="demo-body">
+
+      <!-- SHORTEN TAB -->
+      <div class="demo-section active" id="tab-shorten">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px;">
+          <div>
+            <div class="jwt-label" style="margin-bottom:8px;">LONG URL</div>
+            <div class="url-form" style="flex-direction:column;gap:8px;">
+              <input class="url-input" id="longUrl" placeholder="https://example.com/very/long/path?param=value" value="https://github.com/user/url-shortener/tree/main/src/main/java"/>
+              <input class="url-input" id="customAlias" placeholder="Custom alias (optional): my-link"/>
+            </div>
+          </div>
+          <div>
+            <div class="jwt-label" style="margin-bottom:8px;">OPTIONS</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <select class="url-input" id="expiry">
+                <option>Expires: Never</option>
+                <option selected>Expires: 7 days</option>
+                <option>Expires: 24 hours</option>
+                <option>Expires: 1 hour</option>
+              </select>
+              <select class="url-input">
+                <option>Role: USER</option>
+                <option>Role: ADMIN</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn-shorten" onclick="shortenUrl()" style="width:100%;padding:12px;font-size:0.8rem;">⚡ GENERATE SHORT LINK</button>
+        <div id="shortenResult" style="margin-top:16px;display:none;">
+          <div class="result-card">
+            <div>
+              <div class="result-url" id="resultUrl">lnk.io/abc123</div>
+              <div class="result-meta" id="resultMeta">Created just now · Expires in 7 days · 0 clicks</div>
+            </div>
+            <button class="copy-btn" onclick="copyUrl()">COPY</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LINKS TAB -->
+      <div class="demo-section" id="tab-links">
+        <table class="links-table">
+          <thead>
+            <tr>
+              <th>SHORT LINK</th>
+              <th>DESTINATION</th>
+              <th>CLICKS</th>
+              <th>EXPIRES</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="linksBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ANALYTICS TAB -->
+      <div class="demo-section" id="tab-analytics">
+        <div class="analytics-grid">
+          <div class="chart-box">
+            <div class="chart-title">CLICKS PER DAY (LAST 7 DAYS)</div>
+            <div class="bar-chart" id="barChart"></div>
+            <div style="display:flex;gap:0;" id="barLabels"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">DEVICE TYPE BREAKDOWN</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="35" fill="none" stroke="#1e2d3d" stroke-width="12"/>
+                <circle cx="45" cy="45" r="35" fill="none" stroke="#00e5ff" stroke-width="12"
+                  stroke-dasharray="131.9 88" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+                <circle cx="45" cy="45" r="35" fill="none" stroke="#a78bfa" stroke-width="12"
+                  stroke-dasharray="79.2 140.7" stroke-dashoffset="-131.9" transform="rotate(-90 45 45)"/>
+                <circle cx="45" cy="45" r="35" fill="none" stroke="#f59e0b" stroke-width="12"
+                  stroke-dasharray="9.4 210.5" stroke-dashoffset="-211.1" transform="rotate(-90 45 45)"/>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#00e5ff"></div>Desktop — 60%</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Mobile — 36%</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Tablet — 4%</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box" style="grid-column:1/-1;">
+            <div class="chart-title">TOP PERFORMING LINKS</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;" id="topLinks"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JWT TAB -->
+      <div class="demo-section" id="tab-jwt">
+        <div class="jwt-playground">
+          <div class="jwt-col">
+            <div>
+              <div class="jwt-label">ENCODED TOKEN</div>
+              <div class="jwt-token">
+                <span class="header-part">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span>.<span class="payload-part">eyJzdWIiOiJ1c2VyXzQ4MiIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzA5MzAyODAwLCJleHAiOjE3MDkzODkyMDB9</span>.<span class="sig-part">k8XmR2vQ9pLnZ3oJ6wYt1cFhGbNsAeUdWiCrMxTjKP4</span>
+              </div>
+            </div>
+            <div>
+              <div class="jwt-label">HEADER</div>
+              <div class="jwt-decoded">
+                {<br/>
+                &nbsp;&nbsp;<span class="json-key">"alg"</span>: <span class="json-str">"HS256"</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"typ"</span>: <span class="json-str">"JWT"</span><br/>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="jwt-col">
+            <div>
+              <div class="jwt-label">DECODED PAYLOAD</div>
+              <div class="jwt-decoded">
+                {<br/>
+                &nbsp;&nbsp;<span class="json-key">"sub"</span>: <span class="json-str">"user_482"</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"role"</span>: <span class="json-str">"USER"</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"email"</span>: <span class="json-str">"dev@linkvault.io"</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"iat"</span>: <span class="json-val">1709302800</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"exp"</span>: <span class="json-val">1709389200</span>,<br/>
+                &nbsp;&nbsp;<span class="json-key">"rateLimit"</span>: <span class="json-val">100</span><br/>
+                }
+              </div>
+            </div>
+            <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:6px;padding:12px;">
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:#10b981;letter-spacing:1px;margin-bottom:6px;">✓ SIGNATURE VALID</div>
+              <div style="font-size:0.75rem;color:var(--muted2);line-height:1.6;">Token signed with HS256. Expires <strong style="color:var(--text);">in 8h 22m</strong>. Rate limit: <strong style="color:var(--accent);">87/100</strong> requests remaining.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REQUEST FLOW -->
+  <div class="section-title">REQUEST FLOW</div>
+  <div class="flow">
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-node" title="Client sends short URL request">🌐<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">CLIENT</div></div>
+        <div class="flow-node-label">Browser/<br/>Mobile</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="JWT Authentication Filter">🔐<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">JWT</div></div>
+        <div class="flow-node-label">Auth<br/>Filter</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="Rate Limiter checks per-user quota">⏱<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">LIMIT</div></div>
+        <div class="flow-node-label">Rate<br/>Limiter</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="Redis cache lookup for short code">⚡<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">CACHE</div></div>
+        <div class="flow-node-label">Redis<br/>Cache</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="PostgreSQL lookup on cache miss">🗃<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">DB</div></div>
+        <div class="flow-node-label">Postgres<br/>Lookup</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="Kafka click event published">📨<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">EVENT</div></div>
+        <div class="flow-node-label">Kafka<br/>Publish</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-node" title="HTTP 301/302 redirect response">↗<div style="font-size:0.5rem;color:var(--muted);font-family:var(--font-mono);">REDIR</div></div>
+        <div class="flow-node-label">Redirect<br/>Response</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE CARDS -->
+  <div class="section-title">FEATURE BREAKDOWN</div>
+  <div class="arch-grid">
+
+    <div class="arch-card">
+      <div class="corner"></div>
+      <div class="arch-card-header">
+        <div class="arch-icon" style="background:rgba(245,158,11,0.1);">🔑</div>
+        <div>
+          <div class="arch-card-title">JWT AUTHENTICATION</div>
+          <div class="arch-card-sub">spring-security + jjwt</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li>Access & refresh token pair with configurable TTL</li>
+        <li>Role-based access control: USER, ADMIN, PREMIUM</li>
+        <li>JWT claims carry user ID, role, and rate-limit tier</li>
+        <li>Link ownership validation — users can only manage their own links</li>
+        <li>Token blacklisting on logout via Redis SET</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="corner" style="background:linear-gradient(225deg,rgba(16,185,129,0.08),transparent)"></div>
+      <div class="arch-card-header">
+        <div class="arch-icon" style="background:rgba(16,185,129,0.1);">🔗</div>
+        <div>
+          <div class="arch-card-title">URL MANAGEMENT</div>
+          <div class="arch-card-sub">custom slugs + expiry</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li>Custom alias creation with collision detection</li>
+        <li>Configurable expiry: never, N hours, N days</li>
+        <li>Auto-generated Base62 short codes (6–8 chars)</li>
+        <li>Soft-delete with owner-only update/delete access</li>
+        <li>Expiry checked at redirect time — 410 Gone on expire</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="corner" style="background:linear-gradient(225deg,rgba(239,68,68,0.08),transparent)"></div>
+      <div class="arch-card-header">
+        <div class="arch-icon" style="background:rgba(239,68,68,0.1);">📊</div>
+        <div>
+          <div class="arch-card-title">CLICK ANALYTICS</div>
+          <div class="arch-card-sub">Redis + Kafka consumer</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li>Async click events published to Kafka topic on each redirect</li>
+        <li>Consumer stores device type, IP, timestamp, referrer</li>
+        <li>Redis counters for real-time click totals per link</li>
+        <li>Hourly aggregation job writes to PostgreSQL analytics table</li>
+        <li>User-Agent parsing for desktop / mobile / tablet breakdown</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="corner" style="background:linear-gradient(225deg,rgba(124,58,237,0.08),transparent)"></div>
+      <div class="arch-card-header">
+        <div class="arch-icon" style="background:rgba(124,58,237,0.1);">🛡</div>
+        <div>
+          <div class="arch-card-title">RATE LIMITING & SECURITY</div>
+          <div class="arch-card-sub">Spring filter chain</div>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li>Per-user token bucket (100 req/hr) tracked in Redis</li>
+        <li>Anonymous tier capped at 10 req/hr by IP</li>
+        <li>429 Too Many Requests with Retry-After header</li>
+        <li>CORS config and CSRF protection on state-changing routes</li>
+        <li>SQL injection prevention via JPA parameterized queries</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- API ENDPOINTS -->
+  <div class="section-title">REST API ENDPOINTS</div>
+  <div class="endpoints">
+    <div class="endpoint-list" id="endpointList"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    Built with <span>Spring Boot 3</span> · <span>JWT</span> · <span>PostgreSQL</span> · <span>Redis</span> · <span>Kafka</span><br/>
+    <span style="color:var(--muted);font-size:0.65rem;">March 2026 — Personal Portfolio Project</span>
+  </div>
+  <a class="github-btn" href="#" onclick="return false;">
+    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    VIEW ON GITHUB
+  </a>
+</footer>
+
+</div><!-- /wrapper -->
+
+<script>
+// === TAB SWITCHING (DEMO PANEL) ===
+function switchTab(el, id) {
+  document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.demo-section').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// === URL SHORTENER ===
+const aliases = ['x7k', 'ab9', 'qr3', 'zp1', 'mn8', 'fy6'];
+let aliasIdx = 0;
+function shortenUrl() {
+  const long = document.getElementById('longUrl').value.trim();
+  if (!long) return;
+  const custom = document.getElementById('customAlias').value.trim();
+  const expiry = document.getElementById('expiry').value;
+  const alias = custom || aliases[aliasIdx++ % aliases.length];
+  const short = 'lnk.io/' + alias;
+  document.getElementById('resultUrl').textContent = short;
+  const expText = expiry.includes('Never') ? 'No expiry' : 'Expires: ' + expiry.split(': ')[1];
+  document.getElementById('resultMeta').textContent = 'Created just now · ' + expText + ' · 0 clicks';
+  const r = document.getElementById('shortenResult');
+  r.style.display = 'block';
+  addLink(short, long, expiry.split(': ')[1]);
+}
+function copyUrl() {
+  const url = document.getElementById('resultUrl').textContent;
+  navigator.clipboard?.writeText('https://' + url);
+  const btn = document.querySelector('.copy-btn');
+  btn.textContent = 'COPIED!';
+  setTimeout(() => btn.textContent = 'COPY', 1500);
+}
+
+// === LINKS TABLE ===
+const sampleLinks = [
+  { short:'lnk.io/ab9', long:'https://github.com/user/url-shortener/blob/main/README.md', clicks:247, expiry:'7 days', status:'active'},
+  { short:'lnk.io/qr3', long:'https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html', clicks:182, expiry:'24 hours', status:'expired'},
+  { short:'lnk.io/zp1', long:'https://kafka.apache.org/documentation/#design', clicks:89, expiry:'Never', status:'active'},
+  { short:'lnk.io/mn8', long:'https://redis.io/docs/manual/data-types/', clicks:54, expiry:'1 hour', status:'active'},
+];
+let links = [...sampleLinks];
+
+function addLink(short, long, expiry) {
+  links.unshift({ short, long, clicks:0, expiry, status:'active' });
+  renderLinks();
+}
+
+function renderLinks() {
+  const tbody = document.getElementById('linksBody');
+  tbody.innerHTML = links.map(l => `
+    <tr>
+      <td><span class="short-link">${l.short}</span></td>
+      <td><span class="full-link" title="${l.long}">${l.long}</span></td>
+      <td><span class="clicks-badge">▲ ${l.clicks.toLocaleString()}</span></td>
+      <td style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted2)">${l.expiry}</td>
+      <td><span class="status-badge status-${l.status}">${l.status.toUpperCase()}</span></td>
+    </tr>
+  `).join('');
+}
+renderLinks();
+
+// === BAR CHART ===
+const days = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const vals = [42,78,55,91,67,113,88];
+const maxV = Math.max(...vals);
+const chart = document.getElementById('barChart');
+const labels = document.getElementById('barLabels');
+chart.innerHTML = vals.map((v,i) => {
+  const h = Math.round((v / maxV) * 80);
+  const colors = ['#00e5ff','#a78bfa','#00e5ff','#10b981','#a78bfa','#f59e0b','#00e5ff'];
+  return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:0">
+    <div class="bar" style="height:${h}px;background:${colors[i]};opacity:0.7;width:100%;border-radius:3px 3px 0 0;" title="${days[i]}: ${v} clicks"></div>
+    <div class="bar-label">${days[i]}</div>
+  </div>`;
+}).join('');
+
+// === TOP LINKS ===
+const topData = [
+  { short:'lnk.io/ab9', pct: 42, color:'#00e5ff' },
+  { short:'lnk.io/qr3', pct: 31, color:'#a78bfa' },
+  { short:'lnk.io/zp1', pct: 15, color:'#10b981' },
+  { short:'lnk.io/mn8', pct: 12, color:'#f59e0b' },
+];
+document.getElementById('topLinks').innerHTML = topData.map(t => `
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);min-width:90px">${t.short}</div>
+    <div style="flex:1;background:var(--border);border-radius:3px;height:6px;overflow:hidden;">
+      <div style="width:${t.pct}%;height:100%;background:${t.color};border-radius:3px;transition:width 1s ease;"></div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted2);min-width:35px;text-align:right">${t.pct}%</div>
+  </div>
+`).join('');
+
+// === API ENDPOINTS ===
+const endpoints = [
+  { method:'POST', path:'/api/auth/register', desc:'Register new user', auth:false },
+  { method:'POST', path:'/api/auth/login', desc:'Login → returns JWT pair', auth:false },
+  { method:'POST', path:'/api/auth/refresh', desc:'Refresh access token', auth:true },
+  { method:'POST', path:'/api/links', desc:'Create short link', auth:true },
+  { method:'GET',  path:'/api/links', desc:'Get all user links (paginated)', auth:true },
+  { method:'GET',  path:'/api/links/{code}', desc:'Get link details + stats', auth:true },
+  { method:'PATCH',path:'/api/links/{code}', desc:'Update alias / expiry', auth:true },
+  { method:'DELETE',path:'/api/links/{code}', desc:'Delete link (owner only)', auth:true },
+  { method:'GET',  path:'/{code}', desc:'Public redirect → 301/302', auth:false },
+  { method:'GET',  path:'/api/links/{code}/analytics', desc:'Click analytics & breakdown', auth:true },
+  { method:'GET',  path:'/api/admin/links', desc:'All links (ADMIN role)', auth:true },
+  { method:'DELETE',path:'/api/admin/links/{code}', desc:'Force delete any link', auth:true },
+  { method:'GET',  path:'/api/me', desc:'Current user profile', auth:true },
+  { method:'GET',  path:'/api/me/stats', desc:'Account-wide analytics', auth:true },
+];
+document.getElementById('endpointList').innerHTML = endpoints.map(e => `
+  <div class="endpoint">
+    <span class="method ${e.method}">${e.method}</span>
+    <span class="endpoint-path">${e.path}</span>
+    ${e.auth ? '<span class="auth-icon" title="JWT Required">🔐</span>' : '<span style="font-size:0.7rem;color:var(--muted)">public</span>'}
+    <span class="endpoint-desc">${e.desc}</span>
+  </div>
+`).join('');
+
+// === NAV TABS ===
+function showTab(el, id) {
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const sections = { overview: 0, endpoints: 1, arch: 2 };
+  const targets = ['.demo-panel', '.endpoints', '.arch-grid'];
+  const offsets = { overview: 0, endpoints: 800, arch: 500 };
+  window.scrollTo({ top: offsets[id], behavior: 'smooth' });
+}
+
+// === ANIMATE BARS ON SCROLL ===
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[style*="width:"]').forEach((el, i) => {
+        const w = el.style.width;
+        el.style.width = '0%';
+        setTimeout(() => el.style.width = w, i * 100);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+const topSection = document.getElementById('topLinks');
+if (topSection) observer.observe(topSection.parentElement);
+</script>
+</body>
+</html>
